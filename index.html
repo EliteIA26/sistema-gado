@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sistema do gado</title>
+<meta name="claude:search" content="Protótipo clicável em português de um sistema de gestão para transportadora de gado e pecuária. Mostra viagens, custo por km de cada carreta, contas a pagar e a receber, lotes de gado, plano de contas e resultado, com dados fictícios. A pessoa lança viagens, despesas, compras e vendas e anota correções em cada tela. Visual branco, vermelho-terra e azul.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b100e);--ink:light-dark(#24110d,#f8eeeb);--mut:light-dark(#6d5650,#c4aaa3);--soft:light-dark(#f6efec,#2a1a17);--line:light-dark(#e2d5d0,#48302b);--nav:light-dark(#64190f,#3b0f09);--cost:light-dark(#a92a18,#ff8b75);--in:light-dark(#0b5cab,#79b8ff);--btn:light-dark(#0b5cab,#1f6fc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0;font-weight:700}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance;max-width:26ch}h2{font-size:27px;margin:36px 0 10px}h3{font-size:22px}
+p{margin:6px 0;max-width:68ch}.mut{color:var(--mut)}.sm{font-size:15px}
+.cost{color:var(--cost)}.in{color:var(--in)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 16px;font-weight:600}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff}
+button.txt{border:0;background:none;padding:8px 0;color:var(--in);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--in);outline-offset:2px}
+nav{background:var(--nav);color:#fff}
+nav svg{width:104px;display:block;margin:0 0 6px}
+nav b{font:700 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+nav a{color:#fff;text-decoration:none;display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:6px;font-weight:600}
+nav a[aria-current]{background:#fff;color:#64190f}
+nav a:focus-visible{outline-color:#fff}
+main{padding:28px clamp(16px,4vw,52px) 60px;max-width:1160px;width:100%}
+.top{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:24px 0;padding:18px 0;border-block:1px solid var(--line)}
+.big{font-size:clamp(28px,4vw,42px);display:block;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+button.row{border-width:0 0 1px;border-radius:0;background:none;font-weight:400}
+button.row:hover{background:var(--soft)}
+.row b{font-weight:600}.r{text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:4px 18px;grid-column:1/-1}
+.bar{display:grid;grid-template-columns:128px minmax(0,1fr) 96px;gap:12px;align-items:center;padding:4px 0}
+.bar i{display:block;height:20px;background:var(--cost);border-radius:0 3px 3px 0}.bar i.b{background:var(--in)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.truck{padding:18px 0;border-bottom:1px solid var(--line)}
+.truck .top{align-items:baseline}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.road{display:flex;margin:18px 0;color:#fff;font-weight:600}
+.road div{padding:14px 12px;background:#0b5cab;border-radius:6px 0 0 6px;min-width:112px}
+.road div+div{background:#a92a18;border-radius:0 6px 6px 0}
+.tag{font-size:14px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--soft);white-space:nowrap}
+.tag.late{background:#a92a18;color:#fff}
+.box{background:var(--soft);padding:18px;border-radius:8px;margin:20px 0}
+details summary{cursor:pointer;display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+details summary::before{content:"+";color:var(--mut);width:14px;flex:none}details[open] summary::before{content:"–"}
+details summary span:first-of-type{flex:1}details div.row{padding-left:28px;font-size:15px}
+.tot{display:flex;justify-content:space-between;gap:14px;padding:12px 0;font-weight:700;font-size:19px}
+label{display:block;font-weight:600;font-size:15px}
+input,select,textarea{width:100%;min-height:46px;font-size:17px;font-weight:400;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);margin-top:4px}
+input[type=checkbox]{width:24px;min-height:24px;margin:0 8px 0 0;vertical-align:middle}
+dialog{border:0;padding:0;width:min(680px,100vw);max-width:100vw;max-height:94dvh;background:var(--bg);color:var(--ink);border-radius:10px}
+dialog::backdrop{background:#1b0805b8}
+dialog form{padding:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.w{grid-column:1/-1}
+.end{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:12px 0}
+.err{color:var(--cost);font-weight:600;margin:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:8px;display:flex;align-items:center;gap:14px;z-index:5;width:max-content;max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}#toast button{background:none;border:0;text-decoration:underline;padding:0}
+@media(min-width:900px){body{display:grid;grid-template-columns:216px minmax(0,1fr)}nav{position:sticky;top:0;height:100vh;padding:26px 14px}nav .brand{padding:0 14px 22px}}
+@media(max-width:899px){nav{position:fixed;bottom:0;left:0;right:0;z-index:4}nav .brand{display:none}nav div.links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px}nav a{justify-content:center;padding:0;font-size:14px}main{padding-bottom:110px}}
+@media(max-width:560px){.figs{gap:12px}.figs .sm{font-size:14px;line-height:1.3}.big{font-size:26px}.bar{grid-template-columns:88px minmax(0,1fr) 78px;font-size:15px;gap:8px}.grid{gap:12px}dialog form{padding:16px}}
+</style>
+</head>
+<body>
+<nav aria-label="Principal">
+<div class="brand"><svg viewBox="0 0 104 46" aria-hidden="true"><path fill="#fff" d="M2 6h68v28H2zM74 14h15l11 11v9H74z"/><path stroke="#64190f" stroke-width="2.5" d="M2 14h68M2 21h68M2 28h68M19 6v28M36 6v28M53 6v28"/><path fill="#79b8ff" d="M79 18h8l6 7H79z"/><g fill="#24110d" stroke="#fff" stroke-width="2.5"><circle cx="14" cy="38" r="6"/><circle cx="29" cy="38" r="6"/><circle cx="60" cy="38" r="6"/><circle cx="87" cy="38" r="6"/></g></svg><b>Sistema do gado</b></div>
+<div class="links"><a href="#inicio">Início</a><a href="#viagens">Viagens</a><a href="#contas">Contas</a><a href="#gado">Gado</a><a href="#resultado">Resultado</a></div>
+</nav>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const HOJE='2026-12-29',MES='2026-12',KEY='sistema-gado-v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>(Object.is(n,-0)?0:n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rs=n=>{n=Math.round(n);return (n<0?'−':'')+'R$\u00a0'+nf(Math.abs(n))};
+const rk=n=>(n<0?'−':'')+'R$\u00a0'+nf(Math.abs(n),2);
+const dt=s=>s?s.slice(8)+'/'+s.slice(5,7):'';
+const mais=(s,n)=>{const [y,m,d]=s.split('-').map(Number),x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const num=s=>{s=String(s??'').trim();if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)};
+const soma=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const EMP={T:'Transportadora',P:'Pecuária'};
+const GRUPOS={1:'Receitas',2:'Custos da transportadora',3:'Custos da pecuária',4:'Despesas fixas'};
+
+/* ---------- dados fictícios ---------- */
+const arroba=(cab,kg,rend)=>cab*kg*rend/100/15;
+function lanc(st,o){const l={id:'c'+(++st.seq),emp:'T',tipo:'P',desc:'',pessoa:'',conta:'4.4',valor:0,comp:HOJE,venc:HOJE,pago:null,viagem:'',carreta:'',lote:'',par:'',...o};l.valor=Math.round(l.valor*100)/100;st.lanc.push(l);return l}
+function freteLanc(st,v,valor,venc,pago,lote){
+  const interno=v.cliente==='Nossa pecuária',rota=v.orig+' → '+v.dest;
+  const a=lanc(st,{tipo:'R',desc:'Frete '+rota,pessoa:v.cliente,conta:interno?'1.2':'1.1',valor,comp:v.data,venc,pago,viagem:v.id,carreta:v.carreta});
+  if(interno){const b=lanc(st,{emp:'P',desc:'Frete '+rota,pessoa:'Nossa transportadora',conta:'3.2',valor,comp:v.data,venc,pago,lote:lote||''});a.par=b.id;b.par=a.id}
+}
+function semente(){
+  const st={seq:0,viagens:[],lanc:[],lotes:[],notas:{},
+  carretas:[{id:'1',nome:'Carreta 01',mot:'Valdir',dep:5200,res:.85,km:412300},{id:'2',nome:'Carreta 02',mot:'Osmar',dep:4800,res:.9,km:528750},{id:'3',nome:'Carreta 03',mot:'Jair',dep:3100,res:1.25,km:871400}],
+  contas:[['1.1','Frete para clientes'],['1.2','Frete para a nossa pecuária'],['1.3','Venda de gado'],['2.1','Diesel e Arla'],['2.2','Pedágio'],['2.3','Comissão e diária de motorista'],['2.4','Manutenção e oficina'],['2.5','Pneus'],['2.6','Lavagem e desinfecção'],['3.1','Compra de gado'],['3.2','Frete do gado'],['3.3','Comissão de corretor'],['3.4','Ração, sal e medicamento'],['3.5','GTA e taxas'],['4.1','Salários'],['4.2','Seguro e rastreador'],['4.3','IPVA e licenciamento'],['4.4','Escritório'],['4.5','Contador'],['4.6','Depreciação (não sai do caixa)']]};
+  const lotes=[['L1','Garrotes Nelore','2026-08-10',60,380,50,310,'Fazenda Boa Vista'],['L2','Bois Nelore','2026-12-03',36,505,53,304,'Sítio Santa Rita'],['L3','Garrotes cruzados','2026-11-20',48,365,50,308,'Fazenda Três Barras'],['L4','Vacas','2026-12-15',30,430,49,282,'Fazenda Primavera']];
+  lotes.forEach(([id,nome,data,cab,kg,rend,preco,quem],i)=>{st.lotes.push({id,nome,compra:{data,cab,kg,rend,preco,quem},venda:null});
+    const valor=arroba(cab,kg,rend)*preco,venc=mais(data,30);
+    lanc(st,{emp:'P',desc:'Compra '+id+' '+nome,pessoa:quem,conta:'3.1',valor,comp:data,venc,pago:venc<HOJE?venc:null,lote:id});
+    lanc(st,{emp:'P',desc:'Corretor '+id,pessoa:'Corretor Anselmo',conta:'3.3',valor:valor*.01,comp:data,venc:mais(data,5),pago:mais(data,5),lote:id});
+    lanc(st,{emp:'P',desc:'GTA e taxas '+id,pessoa:'Órgão estadual',conta:'3.5',valor:cab*9,comp:data,venc:data,pago:data,lote:id})});
+  lanc(st,{emp:'P',desc:'Ração e sal L1',pessoa:'Agropecuária Central',conta:'3.4',valor:42600,comp:'2026-11-10',venc:'2026-12-10',pago:'2026-12-10',lote:'L1'});
+  lanc(st,{emp:'P',desc:'Sal e vacina L3',pessoa:'Agropecuária Central',conta:'3.4',valor:5480,comp:'2026-12-08',venc:'2027-01-08',lote:'L3'});
+  const vende=(id,data,kg,rend,preco,quem,pago)=>{const l=st.lotes.find(x=>x.id===id);l.venda={data,cab:l.compra.cab,kg,rend,preco,quem};lanc(st,{emp:'P',tipo:'R',desc:'Venda '+id+' '+l.nome,pessoa:quem,conta:'1.3',valor:arroba(l.compra.cab,kg,rend)*preco,comp:data,venc:mais(data,30),pago,lote:id})};
+  vende('L1','2026-12-12',510,53,322,'Frigorífico Pantanal',null);
+  vende('L2','2026-12-18',508,53,321,'Frigorífico Rio Verde',null);
+  const V=[['1','02','Campo Grande','Andradina','Frigorífico Pantanal',38,420,180,5100,1],['1','06','Três Lagoas','Barretos','Fazenda Santa Luzia',40,610,240,7000,1],['1','11','Camapuã','Presidente Prudente','Leilões Boiadeiro',42,780,310,8900,0],['1','16','Ribas do Rio Pardo','Lins','Frigorífico Rio Verde',36,540,260,6500,0],['1','21','Paranaíba','Goiânia','Fazenda Santa Luzia',40,690,210,7500,0],['1','26','Água Clara','Andradina','Frigorífico Pantanal',38,480,200,5600,0],
+  ['2','03','Ribas do Rio Pardo','Campo Grande','Nossa pecuária',36,560,220,6200,1,'L2'],['2','09','Coxim','Campo Grande','Leilões Boiadeiro',42,720,380,8300,1],['2','14','Aquidauana','Três Lagoas','Fazenda Horizonte',38,450,190,5000,0],['2','19','Jataí','Barretos','Frigorífico Rio Verde',40,830,270,8700,0],['2','27','Cassilândia','Araçatuba','Fazenda Horizonte',38,610,330,7100,0],
+  ['3','05','Dourados','Naviraí','Leilões Boiadeiro',34,480,460,5400,0],['3','12','Campo Grande','Três Lagoas','Nossa pecuária',30,390,370,4500,1,'L1'],['3','18','Bonito','Campo Grande','Fazenda Santa Luzia',36,650,590,7200,0],['3','24','Jardim','Dourados','Fazenda Horizonte',34,420,300,4700,0]];
+  const taxa={1:2.66,2:2.74,3:3.05};
+  V.forEach((x,i)=>{const [ca,d,orig,dest,cliente,cab,ch,va,fr,pg,lote]=x,c=st.carretas.find(k=>k.id===ca),data=MES+'-'+d,ini=c.km+soma(st.viagens.filter(v=>v.carreta===ca),v=>v.fim-v.ini),v={id:'V'+(i+1),carreta:ca,mot:c.mot,data,orig,dest,cliente,cab,ini,fim:ini+ch+va,vazio:va};st.viagens.push(v);
+    const km=ch+va,venc=mais(data,20);freteLanc(st,v,fr,venc,pg?mais(data,17):null,lote);
+    const b={viagem:v.id,carreta:ca,comp:data};
+    lanc(st,{...b,desc:'Diesel '+orig,pessoa:'Posto Estradão',conta:'2.1',valor:Math.round(km*(taxa[ca]+(i*7%5)*.03)),venc:mais(data,15),pago:mais(data,15)<HOJE?mais(data,15):null});
+    lanc(st,{...b,desc:'Pedágio '+orig+' → '+dest,pessoa:'Tag de pedágio',conta:'2.2',valor:Math.round(km*.3),venc:data,pago:data});
+    lanc(st,{...b,desc:'Comissão '+c.mot,pessoa:c.mot,conta:'2.3',valor:fr*.1,venc:'2027-01-05'});
+    lanc(st,{...b,desc:'Lavagem da '+c.nome,pessoa:'Lava-jato do Trevo',conta:'2.6',valor:90,venc:data,pago:data})});
+  [[3400,1650,620],[3400,1580,590],[3200,1250,410]].forEach((f,i)=>{const c=st.carretas[i],b={carreta:c.id,comp:'2026-12-05'};
+    lanc(st,{...b,desc:'Salário '+c.mot,pessoa:c.mot,conta:'4.1',valor:f[0],venc:'2027-01-05'});
+    lanc(st,{...b,desc:'Seguro '+c.nome,pessoa:'Seguradora',conta:'4.2',valor:f[1],venc:'2026-12-15',pago:'2026-12-15'});
+    lanc(st,{...b,desc:'IPVA do mês '+c.nome,pessoa:'Estado',conta:'4.3',valor:f[2],venc:'2026-12-20',pago:'2026-12-20'})});
+  lanc(st,{desc:'Freios e molas Carreta 03',pessoa:'Oficina do Tião',conta:'2.4',valor:6350,carreta:'3',comp:'2026-12-17',venc:'2026-12-27'});
+  lanc(st,{desc:'Troca de óleo Carreta 01',pessoa:'Oficina do Tião',conta:'2.4',valor:1480,carreta:'1',comp:'2026-12-10',venc:'2026-12-10',pago:'2026-12-10'});
+  lanc(st,{desc:'Dois pneus Carreta 02',pessoa:'Pneus Rodovia',conta:'2.5',valor:3900,carreta:'2',comp:'2026-12-22',venc:'2027-01-02'});
+  for(const emp of['T','P']){lanc(st,{emp,desc:'Escritório, luz e internet',pessoa:'Diversos',conta:'4.4',valor:emp==='T'?1850:1200,comp:'2026-12-10',venc:'2026-12-10',pago:'2026-12-10'});lanc(st,{emp,desc:'Honorários do contador',pessoa:'Escritório contábil',conta:'4.5',valor:1100,comp:'2026-12-10',venc:'2026-12-30'})}
+  return st}
+const INICIAL={T:68000,P:720000};
+
+/* ---------- cálculos ---------- */
+const doMes=l=>l.comp.startsWith(MES),RES=['2.4','2.5'];
+const carreta=(st,id)=>st.carretas.find(c=>c.id===id);
+const kmDe=v=>v.fim-v.ini;
+const viagensDe=(st,c)=>st.viagens.filter(v=>v.carreta===c&&v.data.startsWith(MES));
+const fixos=(st,c)=>carreta(st,c).dep+soma(st.lanc.filter(l=>l.tipo==='P'&&l.carreta===c&&!l.viagem&&!RES.includes(l.conta)&&doMes(l)),l=>l.valor);
+function custo(st,v){
+  const c=carreta(st,v.carreta),km=kmDe(v),kt=soma(viagensDe(st,c.id),kmDe)||km,p=[];
+  for(const l of st.lanc)if(l.viagem===v.id&&l.tipo==='P'&&!RES.includes(l.conta)){const nome=nomeConta(st,l.conta),q=p.find(x=>x[0]===nome);q?q[1]+=l.valor:p.push([nome,l.valor])}
+  p.push(['Custos fixos',fixos(st,c.id)*km/kt],['Reserva pneu e oficina',c.res*km]);
+  const total=soma(p,x=>x[1]),frete=soma(st.lanc.filter(l=>l.viagem===v.id&&l.tipo==='R'),l=>l.valor);
+  return{km,p,total,frete,lucro:frete-total,ck:total/km,fk:frete/km}}
+function frota(st,c){const vs=viagensDe(st,c),cs=vs.map(v=>custo(st,v)),km=soma(cs,x=>x.km),total=km?soma(cs,x=>x.total):fixos(st,c),frete=soma(cs,x=>x.frete);return{n:vs.length,km,vazio:soma(vs,v=>v.vazio),total,frete,lucro:frete-total,ck:km?total/km:0,fk:km?frete/km:0,ofic:soma(st.lanc.filter(l=>l.carreta===c&&RES.includes(l.conta)&&doMes(l)),l=>l.valor),res:carreta(st,c).res*km}}
+const nomeConta=(st,k)=>(st.contas.find(c=>c[0]===k)||['','?'])[1];
+const vlote=x=>arroba(x.cab,x.kg,x.rend)*x.preco;
+function lote(st,l){const ls=st.lanc.filter(x=>x.lote===l.id),custoT=soma(ls.filter(x=>x.tipo==='P'),x=>x.valor),rec=soma(ls.filter(x=>x.tipo==='R'),x=>x.valor);return{custo:custoT,rec,lucro:rec-custoT}}
+const saldo=(st,e)=>soma(e==='J'?['T','P']:[e],k=>INICIAL[k]+soma(st.lanc.filter(l=>l.emp===k&&l.pago),l=>l.tipo==='R'?l.valor:-l.valor));
+function resultado(st,e){const m={};
+  for(const l of st.lanc){if(e!=='J'&&l.emp!==e||e==='J'&&l.par)continue;
+    if(l.lote){const x=st.lotes.find(k=>k.id===l.lote);if(!x?.venda||!x.venda.data.startsWith(MES))continue}else if(!doMes(l))continue;
+    (m[l.conta]??=[]).push(l)}
+  if(e!=='P')m['4.6']=st.carretas.map(c=>({desc:c.nome,valor:c.dep,tipo:'P',comp:''}));
+  const val=k=>soma(m[k]||[],l=>l.tipo==='R'?l.valor:-l.valor);
+  return{m,val,total:soma(Object.keys(m),val)}}
+
+/* ---------- estado ---------- */
+let S,U={tab:'viagens',sel:'',tipo:'P',emp:'J',st:'aberto',q:'',re:'res'},F=null,antes=null,tt;
+const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function muda(msg,fn){antes=JSON.stringify(S);fn();salva();render();toast(msg,true)}
+function toast(msg,undo){$('toast').innerHTML=esc(msg)+(undo?'<button data-a="undo">Desfazer</button>':'');$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const VIEWS=['inicio','viagens','contas','gado','resultado'];
+const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+
+/* ---------- telas ---------- */
+const cor=n=>n<0?'cost':'in',lp=n=>(n<0?'Prejuízo de ':'Lucro de ')+rs(Math.abs(n));
+const seg=(k,ops)=>`<div class="seg" role="group">${ops.map(([v,t])=>`<button data-a="u" data-k="${k}" data-v="${v}" aria-pressed="${U[k]===v}">${t}</button>`).join('')}</div>`;
+const barra=(t,v,max,txt,b)=>`<div class="bar"><span>${esc(t)}</span><span><i class="${b?'b':''}" style="width:${Math.max(0,v/max*100)}%"></i></span><span>${txt}</span></div>`;
+const cab=(t,b)=>`<div class="top"><h1>${t}</h1><div>${b}</div></div>`;
+const bt=(k,t,x='')=>`<button class="go" data-a="form" data-k="${k}" ${x}>${t}</button>`;
+function carretasHTML(){const f=S.carretas.map(c=>[c,frota(S,c.id)]),max=Math.max(1,...f.flatMap(([,x])=>[x.ck,x.fk]));
+  return f.map(([c,x])=>`<div class="truck"><div class="top"><h3>${esc(c.nome)}</h3><b class="${cor(x.lucro)}">${lp(x.lucro)}</b></div>${barra('Recebeu',x.fk,max,rk(x.fk),1)}${barra('Custou',x.ck,max,rk(x.ck))}<p class="sm mut">${esc(c.mot)} · ${x.n} viagens · ${nf(x.km)} km, sendo ${x.km?nf(x.vazio/x.km*100):0}% vazia · Oficina e pneu: gastou ${rs(x.ofic)}, reservou ${rs(x.res)}</p></div>`).join('')}
+const T={
+inicio(){const f=S.carretas.map(c=>[c,frota(S,c.id)]),km=soma(f,x=>x[1].km)||1,ck=soma(f,x=>x[1].total)/km,fk=soma(f,x=>x[1].frete)/km,ruim=f.filter(x=>x[1].lucro<0).sort((a,b)=>a[1].lucro-b[1].lucro);
+  const ab=S.lanc.filter(l=>!l.pago&&!l.par),vr=ab.filter(l=>l.tipo==='R'&&l.venc<HOJE),vp=ab.filter(l=>l.tipo==='P'&&l.venc<HOJE),p7=ab.filter(l=>l.tipo==='P'&&l.venc>=HOJE&&l.venc<=mais(HOJE,7)),est=S.lotes.filter(l=>!l.venda),neg=S.viagens.filter(v=>custo(S,v).lucro<0);
+  const av=(h,k,t,s,v)=>`<button class="row" data-a="ir" data-h="${h}" data-s='${k}'><span><b>${t}</b><br><span class="sm mut">${s}</span></span><b class="r">${v}</b></button>`;
+  return cab(ruim.length?`A ${esc(ruim[0][0].nome)} custou mais do que recebeu em dezembro`:'Todas as carretas deram lucro em dezembro',bt('viagem','Lançar viagem'))+
+  `<div class="figs"><div><span class="big cost">${rk(ck)}</span><span class="sm">custo por km rodado</span></div><div><span class="big in">${rk(fk)}</span><span class="sm">frete recebido por km</span></div><div><span class="big">${rs(saldo(S,'J')/1000)} mil</span><span class="sm">em caixa nas duas empresas</span></div></div><h2>Quanto cada carreta recebe e custa por km</h2>${carretasHTML()}
+  <h2>Precisa de atenção</h2>${av('contas','{"tipo":"R","emp":"J","st":"vencida"}','Clientes em atraso',pl(vr.length,'conta a receber vencida','contas a receber vencidas'),rs(soma(vr,l=>l.valor)))}${av('contas','{"tipo":"P","emp":"J","st":"vencida"}','Contas nossas em atraso',pl(vp.length,'conta a pagar vencida','contas a pagar vencidas'),rs(soma(vp,l=>l.valor)))}${av('contas','{"tipo":"P","emp":"J","st":"aberto"}','A pagar nos próximos 7 dias',pl(p7.length,'conta','contas'),rs(soma(p7,l=>l.valor)))}${av('viagens','{"tab":"viagens","sel":""}','Viagens no prejuízo','O frete não cobriu o custo',neg.length+' de '+S.viagens.length)}${av('gado','{}','Gado ainda não vendido',soma(est,l=>l.compra.cab)+' cabeças em '+est.length+' lotes',rs(soma(est,l=>lote(S,l).custo)))}`},
+viagens(){const v=S.viagens.find(x=>x.id===U.sel);if(v)return detalhe(v);
+  return cab('Viagens de dezembro',bt('viagem','Lançar viagem'))+seg('tab',[['viagens','Por viagem'],['carretas','Por carreta']])+(U.tab==='carretas'?carretasHTML():[...S.viagens].sort((a,b)=>b.data.localeCompare(a.data)).map(v=>{const c=custo(S,v);return`<button class="row" data-a="sel" data-v="${v.id}"><span><b>${esc(v.orig)} → ${esc(v.dest)}</b><br><span class="sm mut">${dt(v.data)} · ${esc(carreta(S,v.carreta).nome)} · ${nf(c.km)} km · custou ${rk(c.ck)} por km</span></span><b class="r ${cor(c.lucro)}">${rs(c.lucro)}</b></button>`}).join('')||'<p>Nenhuma viagem lançada.</p>')},
+contas(){const nosso=l=>U.emp==='J'?!l.par:l.emp===U.emp,q=U.q.toLowerCase(),base=S.lanc.filter(l=>nosso(l)&&l.tipo===U.tipo),ls=base.filter(l=>(U.st==='paga'?l.pago:U.st==='vencida'?!l.pago&&l.venc<HOJE:!l.pago)&&(l.desc+' '+l.pessoa).toLowerCase().includes(q)).sort((a,b)=>U.st==='paga'?b.pago.localeCompare(a.pago):a.venc.localeCompare(b.venc)),rec=U.tipo==='R',cx=saldo(S,U.emp);
+  let s=cx;const sem=[0,1,2,3,4].map(i=>{const a=mais(HOJE,i*7),b=mais(a,6),x=S.lanc.filter(l=>nosso(l)&&!l.pago&&l.venc<=b&&(i===0||l.venc>=a)),e=soma(x.filter(l=>l.tipo==='R'),l=>l.valor),p=soma(x.filter(l=>l.tipo==='P'),l=>l.valor);s+=e-p;return{t:'até '+dt(b),e,p,s}}),mx=Math.max(1,...sem.map(x=>x.s));
+  const tipos=seg('tipo',[['P','A pagar'],['R','A receber'],['C','Caixa previsto']])+seg('emp',[['J','As duas'],['T','Transportadora'],['P','Pecuária']]);
+  if(U.tipo==='C')return cab('Caixa previsto','')+tipos+`<p>Hoje há <b>${rs(cx)}</b> em caixa. A primeira semana inclui o que está vencido.</p>${sem.map(x=>`<div class="truck">${barra(x.t,x.s,mx,rs(x.s/1000)+' mil',1)}<p class="sm mut">Entra ${rs(x.e)}, sai ${rs(x.p)}</p></div>`).join('')}`;
+  return cab(rec?'Contas a receber':'Contas a pagar',bt('lanc',rec?'Nova conta a receber':'Nova despesa',`data-t="${U.tipo}"`))+tipos+seg('st',[['aberto','Em aberto'],['vencida','Vencidas'],['paga',rec?'Recebidas':'Pagas']])+
+  `<label>Procurar<input id="busca" value="${esc(U.q)}" placeholder="Nome ou descrição"></label><div class="tot"><span>${pl(ls.length,'conta','contas')}</span><span>${rs(soma(ls,l=>l.valor))}</span></div>`+
+  (ls.map(l=>`<div class="row"><span><b>${esc(l.desc)}</b><br><span class="sm mut">${esc(l.pessoa)} · ${EMP[l.emp]} · ${esc(nomeConta(S,l.conta))}</span></span><span class="r"><b>${rs(l.valor)}</b><br><span class="tag ${!l.pago&&l.venc<HOJE?'late':''}">${l.pago?(rec?'recebida ':'paga ')+dt(l.pago):l.venc<HOJE?'venceu '+dt(l.venc):l.venc===HOJE?'vence hoje':'vence '+dt(l.venc)}</span></span><span class="acts"><button class="txt" data-a="baixa" data-v="${l.id}">${l.pago?'Reabrir':rec?'Marcar recebida':'Marcar paga'}</button><button class="txt" data-a="edita" data-v="${l.id}">Editar</button><button class="txt" data-a="apaga" data-v="${l.id}">Excluir</button></span></div>`).join('')||'<p>Nenhuma conta aqui.</p>')+
+  (U.emp==='J'?'<p class="sm mut">O frete que uma empresa cobra da outra só aparece ao escolher uma delas.</p>':'')},
+gado(){const li=(l)=>{const x=lote(S,l),c=l.compra,v=l.venda,at=arroba(c.cab,c.kg,c.rend);return`<div class="truck"><div class="top"><h3>${esc(l.id)} · ${c.cab} ${esc(l.nome)}</h3>${v?`<b class="${cor(x.lucro)}">${lp(x.lucro)}</b>`:`<button class="go" data-a="form" data-k="venda" data-l="${l.id}">Vender lote</button>`}</div><p>Comprado em ${dt(c.data)} de ${esc(c.quem)}: ${nf(c.kg)} kg por cabeça, ${nf(at,1)} arrobas a ${rk(c.preco)}.</p>${v?`<p>Vendido em ${dt(v.data)} para ${esc(v.quem)}: ${nf(v.kg)} kg por cabeça, ${nf(arroba(v.cab,v.kg,v.rend),1)} arrobas a ${rk(v.preco)}.</p>${barra('Recebeu',x.rec,Math.max(x.rec,x.custo),rs(x.rec),1)}${barra('Custou',x.custo,Math.max(x.rec,x.custo),rs(x.custo))}<p class="sm mut">${rs(x.lucro/c.cab)} por cabeça · margem de ${nf(x.lucro/x.rec*100,1)}% da venda</p>`:`<p><b>Já custou ${rs(x.custo)}</b>, com compra, corretor, frete, trato e taxas. Dá ${rk(x.custo/at)} por arroba comprada.</p>`}</div>`};
+  const e=S.lotes.filter(l=>!l.venda),v=S.lotes.filter(l=>l.venda);return cab('Compra e venda de gado',bt('compra','Comprar lote'))+`<h2>No pasto: ${soma(e,l=>l.compra.cab)} cabeças</h2>${e.map(li).join('')||'<p>Nenhum lote no pasto.</p>'}<h2>Vendidos</h2>${v.map(li).join('')||'<p>Nenhum lote vendido.</p>'}`},
+resultado(){const plano=U.re==='plano';let h=cab(plano?'Plano de contas':'Resultado de dezembro',plano?bt('conta','Nova conta'):'')+seg('re',[['res','Resultado'],['plano','Plano de contas']]);
+  if(plano)return h+Object.entries(GRUPOS).map(([g,n])=>`<h2>${g}. ${n}</h2>${S.contas.filter(c=>c[0][0]===g).map(c=>`<div class="row"><span>${c[0]} · ${esc(c[1])}</span><span class="r mut sm">${c[0]==='4.6'?'automática':S.lanc.filter(l=>l.conta===c[0]).length+' lançamentos'}</span></div>`).join('')}`).join('');
+  const r=resultado(S,U.emp);h+=seg('emp',[['J','As duas'],['T','Transportadora'],['P','Pecuária']])+`<div class="figs" style="grid-template-columns:1fr"><div><span class="big ${cor(r.total)}">${rs(r.total)}</span><span>${r.total<0?'de prejuízo':'de lucro'} ${U.emp==='J'?'somando as duas empresas':'na '+EMP[U.emp].toLowerCase()}</span></div></div>`;
+  for(const [g,n] of Object.entries(GRUPOS)){const cs=S.contas.filter(c=>c[0][0]===g&&r.m[c[0]]);if(!cs.length)continue;h+=`<h2>${n}</h2>${cs.map(c=>`<details><summary><span>${c[0]} · ${esc(c[1])}</span><b class="r">${rs(r.val(c[0]))}</b></summary>${r.m[c[0]].map(l=>`<div class="row"><span>${l.comp?dt(l.comp)+' · ':''}${esc(l.desc)}</span><span class="r">${rs(l.valor)}</span></div>`).join('')}</details>`).join('')}<div class="tot"><span>Total</span><span>${rs(soma(cs,c=>r.val(c[0])))}</span></div>`}
+  return h+`<div class="box sm"><p>Conta pela data em que aconteceu, mesmo que ainda não tenha sido paga. O gado só entra aqui quando o lote é vendido.</p><p>O resultado usa o gasto real de oficina e pneu. O custo por km usa a reserva, para uma troca de pneus não estragar a conta de uma viagem só.</p></div>`}};
+function detalhe(v){const c=custo(S,v),mx=Math.max(...c.p.map(x=>x[1])),ch=c.km-v.vazio;return`<button class="txt" data-a="sel" data-v="">Voltar às viagens</button><h1>${esc(v.orig)} → ${esc(v.dest)}</h1><p class="mut">${dt(v.data)} · ${esc(carreta(S,v.carreta).nome)} · ${esc(v.mot)} · ${v.cab} cabeças · ${esc(v.cliente)}</p>
+  <div class="figs"><div><span class="big cost">${rk(c.ck)}</span><span class="sm">custo por km</span></div><div><span class="big in">${rk(c.fk)}</span><span class="sm">frete por km</span></div><div><span class="big ${cor(c.lucro)}">${rs(c.lucro)}</span><span class="sm">${c.lucro<0?'prejuízo':'lucro'} da viagem</span></div></div>
+  <div class="road"><div style="flex:${ch}">Carregada<br>${nf(ch)} km</div>${v.vazio?`<div style="flex:${v.vazio}">Vazia<br>${nf(v.vazio)} km</div>`:''}</div><p class="sm mut">Hodômetro: saiu com ${nf(v.ini)} e chegou com ${nf(v.fim)}.</p>
+  <h2>Para onde foi o dinheiro</h2>${c.p.map(x=>barra(x[0],x[1],mx,rs(x[1]))).join('')}<div class="tot"><span>Custo da viagem</span><span>${rs(c.total)}</span></div><div class="tot"><span>Frete</span><span>${rs(c.frete)}</span></div>
+  <div class="seg">${bt('lanc','Lançar despesa nesta viagem',`data-t="P" data-vg="${v.id}"`)}<button data-a="apagav" data-v="${v.id}">Excluir viagem</button></div>`}
+const NOMES={inicio:'Início',viagens:'Viagens',contas:'Contas',gado:'Gado',resultado:'Resultado'};
+function render(){const v=view();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('app').innerHTML=T[v]()+`<div class="box"><label>O que precisa mudar nesta tela?<textarea id="nota" rows="3" placeholder="Exemplo: aqui falta o nome do comprador">${esc(S.notas[v]||'')}</textarea></label><div class="seg"><button data-a="copia">Copiar todas as anotações</button><button data-a="zera">Voltar aos dados de exemplo</button></div><textarea id="saida" rows="6" readonly hidden aria-label="Anotações para copiar"></textarea></div><p class="sm mut">Protótipo com nomes e valores fictícios. O dia de hoje aqui é 29/12/2026.</p>`}
+
+/* ---------- formulários ---------- */
+const op=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
+const inp=(k,t,x='')=>`<label>${t}<input id="f-${k}" name="${k}" value="${esc(F.v[k])}" ${x||'inputmode="decimal"'}></label>`;
+const sel=(k,t,a)=>`<label>${t}<select id="f-${k}" name="${k}">${op(a,F.v[k])}</select></label>`;
+const TX='type="text" required',DT='type="date" required';
+const ultimo=c=>Math.max(carreta(S,c).km,...S.viagens.filter(v=>v.carreta===c).map(v=>v.fim));
+const falta=(f,ks)=>ks.some(k=>!(num(f[k])>0));
+const FORM={
+viagem:{t:()=>'Lançar viagem',ini:()=>({carreta:'1',data:HOJE,orig:'',dest:'',cliente:'',meu:'',lote:'',cab:'',ini:String(ultimo('1')),fim:'',vazio:'',frete:'',diesel:'',ped:'',mot:'',lav:'90',venc:mais(HOJE,20)}),
+  h:()=>sel('carreta','Carreta',S.carretas.map(c=>[c.id,c.nome+' · '+c.mot]))+inp('data','Data',DT+` min="${MES}-01" max="${MES}-31"`)+inp('orig','De onde saiu',TX)+inp('dest','Para onde foi',TX)+sel('meu','De quem é o gado',[['','De um cliente'],['s','Da nossa pecuária']])+(F.v.meu?sel('lote','Lote',[['','Nenhum lote'],...S.lotes.map(l=>[l.id,l.id+' '+l.nome])]):inp('cliente','Cliente',TX))+inp('cab','Cabeças')+inp('frete','Valor do frete (R$)')+inp('ini','Km na saída')+inp('fim','Km na chegada')+inp('vazio','Km rodados vazia')+inp('venc','Frete vence em',DT)+inp('diesel','Diesel (R$)')+inp('ped','Pedágio (R$)')+inp('mot','Motorista (R$)')+inp('lav','Lavagem (R$)'),
+  ok(st,f){const a=num(f.ini),b=num(f.fim),vz=num(f.vazio);if(!(b>a))return'O km na chegada precisa ser maior que o da saída.';if(!(vz>=0&&vz<=b-a))return'O km vazio não pode passar do total rodado.';if(falta(f,['frete']))return'Preencha o valor do frete.';if([f.diesel,f.ped,f.mot,f.lav,f.cab].some(x=>!(num(x)>=0)))return'Confira os valores: use só números.';
+    const v={id:'V'+(++st.seq+100),carreta:f.carreta,mot:carreta(st,f.carreta).mot,data:f.data,orig:f.orig,dest:f.dest,cliente:f.meu?'Nossa pecuária':f.cliente,cab:num(f.cab),ini:a,fim:b,vazio:vz};st.viagens.push(v);freteLanc(st,v,num(f.frete),f.venc,null,f.lote);
+    for(const [k,conta,d,p,n] of [['diesel','2.1','Diesel','Posto',30],['ped','2.2','Pedágio','Tag de pedágio',0],['mot','2.3','Comissão '+v.mot,v.mot,7],['lav','2.6','Lavagem','Lava-jato',0]])if(num(f[k])>0)lanc(st,{desc:d+' '+v.orig+' → '+v.dest,pessoa:p,conta,valor:num(f[k]),comp:f.data,venc:mais(f.data,n),pago:n?null:f.data,viagem:v.id,carreta:v.carreta});
+    st.novo=v.id},
+  p(st){const c=custo(st,st.viagens.at(-1));return`<b>${nf(c.km)} km a ${rk(c.ck)} de custo por km.</b> O frete dá ${rk(c.fk)} por km. <b class="${cor(c.lucro)}">${lp(c.lucro)}.</b><br><span class="sm">Já inclui a parte dos custos fixos e a reserva de pneu e oficina.</span>`},msg:'Viagem lançada'},
+lanc:{t:()=>F.v.id?'Editar conta':F.v.tipo==='R'?'Nova conta a receber':'Nova despesa',ini:()=>({tipo:'P',emp:'T',conta:'2.4',desc:'',pessoa:'',valor:'',comp:HOJE,venc:HOJE,pago:'',carreta:'',viagem:'',lote:''}),
+  h(){const f=F.v,cs=S.contas.filter(c=>c[0]!=='4.6'&&(f.tipo==='R'?c[0][0]==='1':c[0][0]==='4'||c[0][0]===(f.emp==='T'?'2':'3')));if(!cs.some(c=>c[0]===f.conta))f.conta=cs[0][0];
+    return sel('emp','Empresa',Object.entries(EMP))+sel('conta','Plano de contas',cs.map(c=>[c[0],c[0]+' '+c[1]]))+inp('desc','Descrição',TX)+inp('pessoa',f.tipo==='R'?'Quem vai pagar':'Fornecedor',TX)+inp('valor','Valor (R$)')+inp('comp','Data em que aconteceu',DT)+inp('venc','Vencimento',DT)+(f.emp==='T'?sel('carreta','Carreta',[['','Nenhuma'],...S.carretas.map(c=>[c.id,c.nome])])+(f.carreta?sel('viagem','Viagem',[['','Nenhuma'],...S.viagens.filter(v=>v.carreta===f.carreta).map(v=>[v.id,dt(v.data)+' '+v.orig+' → '+v.dest])]):''):sel('lote','Lote de gado',[['','Nenhum'],...S.lotes.map(l=>[l.id,l.id+' '+l.nome])]))+`<label class="w"><input type="checkbox" id="f-pago" name="pago" ${f.pago?'checked':''}>${f.tipo==='R'?'Já foi recebida':'Já foi paga'}</label>`},
+  ok(st,f){if(falta(f,['valor']))return'Preencha o valor.';const T=f.emp==='T',o={tipo:f.tipo,emp:f.emp,conta:f.conta,desc:f.desc,pessoa:f.pessoa,valor:num(f.valor),comp:f.comp,venc:f.venc,carreta:T?f.carreta:'',viagem:T&&f.carreta?f.viagem:'',lote:T?'':f.lote};
+    const l=f.id&&st.lanc.find(x=>x.id===f.id);if(l){Object.assign(l,o,{pago:f.pago?l.pago||HOJE:null});const p=l.par&&st.lanc.find(x=>x.id===l.par);if(p)Object.assign(p,{valor:l.valor,comp:l.comp,venc:l.venc,pago:l.pago})}else lanc(st,{...o,pago:f.pago?HOJE:null})},
+  p(){const f=F.v,o=[f.tipo==='R'?'contas a receber':'contas a pagar','resultado, em '+nomeConta(S,f.conta)],T=f.emp==='T';if(T&&f.carreta)o.push(RES.includes(f.conta)?'gasto de oficina e pneu da '+carreta(S,f.carreta).nome:f.tipo==='R'?'receita ligada à '+carreta(S,f.carreta).nome:'custo por km da '+carreta(S,f.carreta).nome);if(T&&f.carreta&&f.viagem&&!RES.includes(f.conta))o.push('lucro da viagem');if(!T&&f.lote)o.push('lucro do lote '+f.lote);return'<b>Você lança uma vez e aparece em:</b> '+esc(o.join(', '))+'.'},msg:'Conta salva'},
+compra:{t:()=>'Comprar lote',ini:()=>({nome:'',data:HOJE,quem:'',cab:'',kg:'',rend:'50',preco:'',corr:'1',venc:mais(HOJE,30)}),
+  h:()=>inp('nome','Tipo de gado',TX)+inp('quem','Vendedor',TX)+inp('data','Data da compra',DT)+inp('cab','Cabeças')+inp('kg','Peso vivo médio (kg)')+inp('rend','Rendimento de carcaça (%)')+inp('preco','Preço por arroba (R$)')+inp('corr','Comissão do corretor (%)')+inp('venc','Pagar em',DT),
+  ok(st,f){if(falta(f,['cab','kg','rend','preco'])||!(num(f.corr)>=0))return'Preencha cabeças, peso, rendimento e preço.';const id='L'+(Math.max(0,...st.lotes.map(l=>+l.id.slice(1)))+1),c={data:f.data,cab:num(f.cab),kg:num(f.kg),rend:num(f.rend),preco:num(f.preco),quem:f.quem};st.lotes.push({id,nome:f.nome,compra:c,venda:null});const b={emp:'P',lote:id,comp:f.data};lanc(st,{...b,desc:'Compra '+id+' '+f.nome,pessoa:f.quem,conta:'3.1',valor:vlote(c),venc:f.venc});if(num(f.corr))lanc(st,{...b,desc:'Corretor '+id,pessoa:'Corretor',conta:'3.3',valor:vlote(c)*num(f.corr)/100,venc:mais(f.data,5)})},
+  p(st){const l=st.lotes.at(-1),c=l.compra;return`<b>${nf(arroba(c.cab,c.kg,c.rend),1)} arrobas, ${rs(vlote(c))}.</b> Com o corretor, ${rs(lote(st,l).custo)}, ou ${rs(lote(st,l).custo/c.cab)} por cabeça.`},msg:'Lote comprado'},
+venda:{t:()=>'Vender lote '+F.v.lote,ini:()=>({data:HOJE,quem:'',kg:'',rend:'53',preco:'',venc:mais(HOJE,30)}),
+  h:()=>inp('quem','Comprador',TX)+inp('data','Data da venda',DT+` min="${MES}-01" max="${MES}-31"`)+inp('kg','Peso vivo médio (kg)')+inp('rend','Rendimento de carcaça (%)')+inp('preco','Preço por arroba (R$)')+inp('venc','Receber em',DT),
+  ok(st,f){if(falta(f,['kg','rend','preco']))return'Preencha peso, rendimento e preço.';const l=st.lotes.find(x=>x.id===f.lote);l.venda={data:f.data,cab:l.compra.cab,kg:num(f.kg),rend:num(f.rend),preco:num(f.preco),quem:f.quem};lanc(st,{emp:'P',tipo:'R',desc:'Venda '+l.id+' '+l.nome,pessoa:f.quem,conta:'1.3',valor:vlote(l.venda),comp:f.data,venc:f.venc,lote:l.id})},
+  p(st){const l=st.lotes.find(x=>x.id===F.v.lote),x=lote(st,l);return`Venda de <b>${rs(x.rec)}</b>, com custo de ${rs(x.custo)}. <b class="${cor(x.lucro)}">${lp(x.lucro)}</b>, ou ${rs(x.lucro/l.compra.cab)} por cabeça.`},msg:'Lote vendido'},
+conta:{t:()=>'Nova conta no plano',ini:()=>({g:'2',nome:''}),h:()=>sel('g','Grupo',Object.entries(GRUPOS))+inp('nome','Nome da conta',TX),
+  ok(st,f){const n=Math.max(0,...st.contas.filter(c=>c[0][0]===f.g).map(c=>+c[0].split('.')[1]))+1;st.contas.push([f.g+'.'+n,f.nome])},p:st=>'Vai entrar como <b>'+esc(st.contas.at(-1).join(' · '))+'</b>.',msg:'Conta criada no plano'}};
+function previa(){const st=structuredClone(S),e=FORM[F.k].ok(st,F.v);$('prev').innerHTML=e&&F.k!=='lanc'?'<span class="mut">Preencha os campos para ver a conta.</span>':FORM[F.k].p(st)}
+function abre(k,v){F={k,v:{...FORM[k].ini(),...v}};desenha();$('dlg').showModal()}
+function desenha(){const h=FORM[F.k].h();$('dlg').innerHTML=`<form id="frm"><h2 id="dlgt" style="margin:0">${esc(FORM[F.k].t())}</h2><div class="grid">${h}</div><div class="box" id="prev"></div><p class="err" id="err" role="alert"></p><div class="end"><button type="button" data-a="fecha">Cancelar</button><button class="go">Salvar</button></div></form>`;previa()}
+$('dlg').addEventListener('close',()=>F=null);
+$('dlg').addEventListener('input',e=>{const n=e.target.name;if(!n||!F)return;F.v[n]=e.target.type==='checkbox'?(e.target.checked?'s':''):e.target.value;if(n==='carreta'){if(F.k==='viagem')F.v.ini=String(ultimo(F.v.carreta));else F.v.viagem=''}
+  if(e.target.tagName==='SELECT'){desenha();$('f-'+n).focus()}else previa()});
+$('dlg').addEventListener('submit',e=>{e.preventDefault();const {k,v}=F,er=FORM[k].ok(structuredClone(S),v);if(er){$('err').textContent=er;return}
+  $('dlg').close();muda(FORM[k].msg,()=>{FORM[k].ok(S,v);if(k==='viagem'){U.sel=S.novo;delete S.novo;if(view()!=='viagens')location.hash='viagens'}if(k==='lanc'&&!v.id&&view()==='contas'){U.tipo=v.tipo;U.st=v.pago?'paga':'aberto';U.q=''}});if(k==='viagem')scrollTo(0,0)});
+
+/* ---------- cliques ---------- */
+const comPar=id=>{const l=S.lanc.find(x=>x.id===id);return[l,l.par&&S.lanc.find(x=>x.id===l.par)].filter(Boolean)};
+const A={
+u(d){U[d.k]=d.v;render()},sel(d){U.sel=d.v;render();scrollTo(0,0)},ir(d){Object.assign(U,JSON.parse(d.s),{q:''});location.hash=d.h},
+form(d){abre(d.k,d.k==='venda'?{lote:d.l}:d.k==='lanc'?{tipo:d.t,emp:d.vg?'T':U.emp==='P'?'P':'T',...(d.vg?{conta:'2.1',viagem:d.vg,carreta:S.viagens.find(v=>v.id===d.vg).carreta}:{})}:{})},
+fecha(){$('dlg').close()},
+baixa(d){const l=comPar(d.v),p=l[0].pago?null:HOJE;muda(p?'Baixa feita':'Conta reaberta',()=>l.forEach(x=>x.pago=p))},
+edita(d){const l=S.lanc.find(x=>x.id===d.v);abre('lanc',{...l,valor:String(l.valor).replace('.',','),pago:l.pago?'s':''})},
+apaga(d){const l=comPar(d.v),venda=l[0].conta==='1.3'&&S.lotes.find(x=>x.id===l[0].lote);muda('Conta excluída',()=>{S.lanc=S.lanc.filter(x=>!l.includes(x));if(venda)venda.venda=null})},
+apagav(d){const x=new Set(S.lanc.filter(l=>l.viagem===d.v).flatMap(l=>[l.id,l.par]));U.sel='';muda('Viagem excluída',()=>{S.viagens=S.viagens.filter(v=>v.id!==d.v);S.lanc=S.lanc.filter(l=>!x.has(l.id))})},
+undo(){if(antes){S=JSON.parse(antes);antes=null;salva();render();toast('Desfeito')}},
+zera(){muda('Dados de exemplo de volta. As anotações ficaram',()=>{const n=S.notas;S=semente();S.notas=n;U.sel=''})},
+async copia(){const t=VIEWS.filter(v=>S.notas[v]?.trim()).map(v=>NOMES[v]+':\n'+S.notas[v].trim()).join('\n\n');if(!t)return toast('Ainda não há anotações');try{await navigator.clipboard.writeText(t);toast('Anotações copiadas. Agora é só colar no WhatsApp')}catch{const s=$('saida');s.hidden=false;s.value=t;s.select();toast('Selecione e copie o texto')}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{if(e.target.id==='nota'){S.notas[view()]=e.target.value;salva()}if(e.target.id==='busca'){const p=e.target.selectionStart;U.q=e.target.value;render();$('busca').focus();$('busca').setSelectionRange(p,p)}});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('a[href="#viagens"]')&&U.sel){U.sel='';render()}});
+function start(d){try{S=d.S||JSON.parse(localStorage.getItem(KEY))}catch{}S??=semente();if(d.U)U=d.U;render();if(d.F)abre(d.F.k,d.F.v)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,U,F}));
+hot?.ready?hot.ready(d=>start(d??{})):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
